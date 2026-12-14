@@ -1,9 +1,23 @@
 #pragma once
 
+#include "Cpu.hpp"
 #include "def.hpp"
 #include <array>
 
 namespace Mech {
+
+enum class IndexModes {
+    Im,              // Immediate
+    Zp,              // PEEK(arg)
+    ZpX,             // PEEK((arg + X) % 256)
+    ZpY,             // PEEK((arg + Y) % 256)
+    Abs,             // PEEK(arg)
+    AbsX,            // PEEK(arg + X)
+    AbsY,            // PEEK(arg + Y)
+    IndexedIndirect, // PEEK(PEEK((arg + X) % 256) + PEEK((arg + X + 1) % 256) *
+                     // 256)
+    IndirectIndexed, // PEEK(PEEK(arg) + PEEK((arg + 1) % 256) * 256 + Y)
+};
 
 class Memory {
     public:

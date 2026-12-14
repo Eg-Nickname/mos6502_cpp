@@ -2,6 +2,7 @@
 add_executable(unit_tests
     ProcesorStatusTest.cpp
     MemoryTest.cpp
+    ComputerTest.cpp
 )
 
 # Link with GoogleTest and production code
