@@ -1,0 +1,38 @@
+#pragma once
+
+#include "def.hpp"
+#include <array>
+
+namespace Mech {
+
+class Memory {
+    public:
+    void write_byte(Word p_addres, Byte p_data, size_t& p_cycles) {
+        ++p_cycles;
+        m_data[p_addres] = p_data;
+    }
+
+    void write_word(Word p_addres, Word p_data, size_t& p_cycles) {
+        p_cycles += 2;
+        m_data[p_addres] = static_cast<Byte>(p_data & 0x00FF);
+        m_data[(p_addres + 1)] = static_cast<Byte>(p_data >> 8);
+    }
+
+    Byte read_byte(Word p_addres, size_t& p_cycles) const {
+        ++p_cycles;
+        return m_data[p_addres];
+    }
+    Word read_word(Word p_addres, size_t& p_cycles) const {
+        p_cycles += 2;
+        return static_cast<Word>(m_data[p_addres]) |
+               static_cast<Word>(m_data[p_addres + 1]) << 8;
+    }
+
+    protected:
+    const Byte& operator[](size_t p_index) const { return m_data[p_index]; }
+    Byte& operator[](size_t p_index) { return m_data[p_index]; }
+
+    std::array<Byte, MAX_MEMORY> m_data;
+};
+
+}

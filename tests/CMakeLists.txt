@@ -1,5 +1,8 @@
 # tests/CMakeLists.txt
-add_executable(unit_tests ProcesorStatusTest.cpp)
+add_executable(unit_tests
+    ProcesorStatusTest.cpp
+    MemoryTest.cpp
+)
 
 # Link with GoogleTest and production code
 target_link_libraries(unit_tests

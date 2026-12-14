@@ -8,6 +8,6 @@ using std::size_t;
 using Word = std::uint16_t;
 using Byte = std::uint8_t;
 
-constexpr size_t MAX_MEM = 64 * 1024;
+constexpr size_t MAX_MEMORY = 64 * 1024;
 
 }
