@@ -4,19 +4,21 @@
 
 #include "ProcesorStatus.hpp"
 
+namespace {
+
 struct FlagCase {
     Mech::Flags flag;
     Mech::size_t bit_position;
 };
 
 constexpr std::array<FlagCase, 7> kFlagCases{{
-    {Mech::Flags::Carry, 0b00000001},
-    {Mech::Flags::Zero, 0b00000010},
-    {Mech::Flags::InterruptDisable, 0b00000100},
-    {Mech::Flags::DecimalMode, 0b00001000},
-    {Mech::Flags::BreakCommand, 0b00010000},
-    {Mech::Flags::Overflow, 0b01000000},
-    {Mech::Flags::Negative, 0b10000000},
+    {Mech::Flags::Carry, 0},
+    {Mech::Flags::Zero, 1},
+    {Mech::Flags::InterruptDisable, 2},
+    {Mech::Flags::DecimalMode, 3},
+    {Mech::Flags::BreakCommand, 4},
+    {Mech::Flags::Overflow, 6},
+    {Mech::Flags::Negative, 7},
 }};
 
 class ProcesorStatusFlagTest : public testing::TestWithParam<FlagCase> {};
@@ -50,13 +52,14 @@ TEST_P(ProcesorStatusFlagTest, ChangingFlagPreservesAllOtherFlags) {
     for (const auto& flagCase : kFlagCases) {
         l_status.set_flag(flagCase.flag, true);
     }
-    ASSERT_EQ(static_cast<Mech::Byte>(l_status), 0xDF);
+    ASSERT_EQ(static_cast<Mech::Byte>(l_status), 0xFF);
 
     l_status.set_flag(l_flag, false);
 
     EXPECT_FALSE(l_status.read_flag(l_flag));
-    EXPECT_EQ(static_cast<Mech::Byte>(l_status), 0xDF ^ l_mask);
+    EXPECT_EQ(static_cast<Mech::Byte>(l_status), 0xFF ^ l_mask);
 }
 
 INSTANTIATE_TEST_SUITE_P(AllFlags, ProcesorStatusFlagTest,
                          testing::ValuesIn(kFlagCases));
+}
