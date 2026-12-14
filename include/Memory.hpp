@@ -19,6 +19,8 @@ enum class IndexModes {
     IndirectIndexed, // PEEK(PEEK(arg) + PEEK((arg + 1) % 256) * 256 + Y)
 };
 
+enum class AccessType { Read, Write };
+
 class Memory {
     public:
     void write_byte(Word p_addres, Byte p_data, size_t& p_cycles) {

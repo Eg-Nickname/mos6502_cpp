@@ -25,14 +25,14 @@ class TestableComputer : public Computer {
         m_mem.write_byte(p_address, p_value, l_ignored_cycles);
     }
 
-    template <IndexModes Idx>
+    template <IndexModes IdxMode>
     Byte fetch_param() {
-        return read_param<Idx>();
+        return read_param<IdxMode>();
     }
 
-    template <IndexModes Idx>
+    template <IndexModes IdxMode, AccessType Access = AccessType::Read>
     Word resolve_address() {
-        return get_addr<Idx>();
+        return get_addr<IdxMode, Access>();
     }
 
     Word pc() const { return m_cpu.pc; }
@@ -236,6 +236,33 @@ TEST_F(ComputerAddressingTest,
     EXPECT_EQ(m_computer.fetch_param<IndexModes::IndexedIndirect>(), 0xCD);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 5);
+}
+
+TEST_F(ComputerAddressingTest,
+       AbsoluteXWriteAddsDummyCycleEvenWithoutPageCross) {
+    m_computer.set_registers(0x0200, 0x0F);
+    m_computer.poke(0x0201, 0xF0);
+    m_computer.poke(0x0202, 0x12);
+
+    EXPECT_EQ(
+        (m_computer.resolve_address<IndexModes::AbsX, AccessType::Write>()),
+        0x12FF);
+    EXPECT_EQ(m_computer.cycles(),
+              3); // 3 cycles even though no page boundary was crossed
+}
+
+TEST_F(ComputerAddressingTest,
+       IndirectIndexedWriteAddsDummyCycleEvenWithoutPageCross) {
+    m_computer.set_registers(0x0200, 0, 0x10);
+    m_computer.poke(0x0201, 0x40);
+    m_computer.poke(0x0040, 0x20);
+    m_computer.poke(0x0041, 0x12);
+
+    EXPECT_EQ((m_computer.resolve_address<IndexModes::IndirectIndexed,
+                                          AccessType::Write>()),
+              0x1230);
+    EXPECT_EQ(m_computer.cycles(),
+              4); // 4 cycles even though no page boundary was crossed
 }
 
 }
