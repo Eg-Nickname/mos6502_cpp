@@ -1,11 +1,11 @@
 # tests/CMakeLists.txt
-add_executable(unit_tests test_cases.cpp)
+add_executable(unit_tests ProcesorStatusTest.cpp)
 
 # Link with GoogleTest and production code
 target_link_libraries(unit_tests
     PRIVATE
     gtest_main
-    template_project_library_name
+    mos6502_cpp
 )
 
 # Register tests with CTest

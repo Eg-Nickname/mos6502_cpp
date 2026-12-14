@@ -1,14 +1,13 @@
-add_library(project_name
-    type_mapper.cpp
+add_library(mos6502_cpp
+    example.cpp
 )
 
-
-target_include_directories(project_name
+target_include_directories(mos6502_cpp
     PUBLIC
         ${PROJECT_SOURCE_DIR}/include
 )
 
-target_link_libraries(project_name
+target_link_libraries(mos6502_cpp
     PUBLIC
         project_options
 )
@@ -17,5 +16,5 @@ target_link_libraries(project_name
 # add_executable(exec_name main.cpp)
 
 # target_link_libraries(exec_name
-#     project_name
+#     mos6502_cpp
 # )
