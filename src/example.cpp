@@ -1,4 +1,4 @@
-#include "example.hpp"
+#include "def.hpp"
 
 namespace template_project {
 
