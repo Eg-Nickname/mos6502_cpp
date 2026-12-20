@@ -4,7 +4,7 @@
 namespace Mech {
 
 template <>
-Byte Computer::read_param<IndexModes::Im>() {
+Byte Computer::read_param<AddresMode::Im>() {
     ++m_cpu.pc;
     return m_mem.read_byte(m_cpu.pc, m_cycles);
 }

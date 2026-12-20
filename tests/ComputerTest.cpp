@@ -25,12 +25,12 @@ class TestableComputer : public Computer {
         m_mem.write_byte(p_address, p_value, l_ignored_cycles);
     }
 
-    template <IndexModes IdxMode>
+    template <AddresMode IdxMode>
     Byte fetch_param() {
         return read_param<IdxMode>();
     }
 
-    template <IndexModes IdxMode, AccessType Access = AccessType::Read>
+    template <AddresMode IdxMode, AccessType Access = AccessType::Read>
     Word resolve_address() {
         return get_addr<IdxMode, Access>();
     }
@@ -48,7 +48,7 @@ TEST_F(ComputerAddressingTest, ZeroPageReadsOperandAndAdvancesPc) {
     m_computer.set_registers(0x0200);
     m_computer.poke(0x0201, 0x45);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::Zp>(), 0x0045);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::Zp>(), 0x0045);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 1);
 }
@@ -58,7 +58,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.set_registers(0x0200, 0x10);
     m_computer.poke(0x0201, 0xF8);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::ZpX>(), 0x0008);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::ZpX>(), 0x0008);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 2);
 }
@@ -68,7 +68,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.set_registers(0x0200, 0, 0x20);
     m_computer.poke(0x0201, 0xF0);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::ZpY>(), 0x0010);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::ZpY>(), 0x0010);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 2);
 }
@@ -79,7 +79,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0201, 0x34);
     m_computer.poke(0x0202, 0x12);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::Abs>(), 0x1234);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::Abs>(), 0x1234);
     EXPECT_EQ(m_computer.pc(), 0x0202);
     EXPECT_EQ(m_computer.cycles(), 2);
 }
@@ -90,7 +90,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0201, 0xF0);
     m_computer.poke(0x0202, 0x12);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::AbsX>(), 0x12FF);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::AbsX>(), 0x12FF);
     EXPECT_EQ(m_computer.pc(), 0x0202);
     EXPECT_EQ(m_computer.cycles(), 2);
 }
@@ -100,7 +100,7 @@ TEST_F(ComputerAddressingTest, AbsoluteXAddsOneCycleWhenCrossingPage) {
     m_computer.poke(0x0201, 0xF0);
     m_computer.poke(0x0202, 0x12);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::AbsX>(), 0x1310);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::AbsX>(), 0x1310);
     EXPECT_EQ(m_computer.pc(), 0x0202);
     EXPECT_EQ(m_computer.cycles(), 3);
 }
@@ -111,7 +111,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0201, 0xF0);
     m_computer.poke(0x0202, 0x12);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::AbsY>(), 0x12FF);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::AbsY>(), 0x12FF);
     EXPECT_EQ(m_computer.pc(), 0x0202);
     EXPECT_EQ(m_computer.cycles(), 2);
 }
@@ -121,7 +121,7 @@ TEST_F(ComputerAddressingTest, AbsoluteYAddsOneCycleWhenCrossingPage) {
     m_computer.poke(0x0201, 0xF0);
     m_computer.poke(0x0202, 0x12);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::AbsY>(), 0x1310);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::AbsY>(), 0x1310);
     EXPECT_EQ(m_computer.pc(), 0x0202);
     EXPECT_EQ(m_computer.cycles(), 3);
 }
@@ -135,7 +135,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0108, 0x56);
     m_computer.poke(0x0109, 0x78);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::IndexedIndirect>(),
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::IndexedIndirect>(),
               0x1234);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 4);
@@ -148,7 +148,7 @@ TEST_F(ComputerAddressingTest, IndexedIndirectWrapsHighByteAtZeroPageBoundary) {
     m_computer.poke(0x0000, 0x12);
     m_computer.poke(0x0100, 0x78);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::IndexedIndirect>(),
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::IndexedIndirect>(),
               0x1234);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 4);
@@ -161,7 +161,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0040, 0x20);
     m_computer.poke(0x0041, 0x12);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::IndirectIndexed>(),
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::IndirectIndexed>(),
               0x1230);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 3);
@@ -175,7 +175,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0000, 0x12);
     m_computer.poke(0x0100, 0x34);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::IndirectIndexed>(),
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::IndirectIndexed>(),
               0x1310);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 4);
@@ -187,7 +187,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0201, 0xF0);
     m_computer.poke(0x0202, 0xFF);
 
-    EXPECT_EQ(m_computer.resolve_address<IndexModes::AbsX>(), 0x0010);
+    EXPECT_EQ(m_computer.resolve_address<AddresMode::AbsX>(), 0x0010);
     EXPECT_EQ(m_computer.pc(), 0x0202);
     EXPECT_EQ(m_computer.cycles(), 3);
 }
@@ -198,7 +198,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0201, 0x7F);
     m_computer.poke(0x007F, 0xFF);
 
-    EXPECT_EQ(m_computer.fetch_param<IndexModes::Im>(), 0x7F);
+    EXPECT_EQ(m_computer.fetch_param<AddresMode::Im>(), 0x7F);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 1);
 }
@@ -208,7 +208,7 @@ TEST_F(ComputerAddressingTest, ReadParamZeroPageFetchesValueAtResolvedAddress) {
     m_computer.poke(0x0201, 0x42);
     m_computer.poke(0x0042, 0x99);
 
-    EXPECT_EQ(m_computer.fetch_param<IndexModes::Zp>(), 0x99);
+    EXPECT_EQ(m_computer.fetch_param<AddresMode::Zp>(), 0x99);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 2);
 }
@@ -220,7 +220,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0202, 0x12);
     m_computer.poke(0x1310, 0xAB);
 
-    EXPECT_EQ(m_computer.fetch_param<IndexModes::AbsX>(), 0xAB);
+    EXPECT_EQ(m_computer.fetch_param<AddresMode::AbsX>(), 0xAB);
     EXPECT_EQ(m_computer.pc(), 0x0202);
     EXPECT_EQ(m_computer.cycles(), 4);
 }
@@ -233,7 +233,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0025, 0x30);
     m_computer.poke(0x3000, 0xCD);
 
-    EXPECT_EQ(m_computer.fetch_param<IndexModes::IndexedIndirect>(), 0xCD);
+    EXPECT_EQ(m_computer.fetch_param<AddresMode::IndexedIndirect>(), 0xCD);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 5);
 }
@@ -245,7 +245,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0202, 0x12);
 
     EXPECT_EQ(
-        (m_computer.resolve_address<IndexModes::AbsX, AccessType::Write>()),
+        (m_computer.resolve_address<AddresMode::AbsX, AccessType::Write>()),
         0x12FF);
     EXPECT_EQ(m_computer.cycles(),
               3); // 3 cycles even though no page boundary was crossed
@@ -258,7 +258,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0040, 0x20);
     m_computer.poke(0x0041, 0x12);
 
-    EXPECT_EQ((m_computer.resolve_address<IndexModes::IndirectIndexed,
+    EXPECT_EQ((m_computer.resolve_address<AddresMode::IndirectIndexed,
                                           AccessType::Write>()),
               0x1230);
     EXPECT_EQ(m_computer.cycles(),

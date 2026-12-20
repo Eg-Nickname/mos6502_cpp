@@ -9,10 +9,10 @@
 namespace Mech {
 class Computer {
     protected:
-    template <IndexModes IdxMode, AccessType Access = AccessType::Read>
+    template <AddresMode IdxMode, AccessType Access = AccessType::Read>
     Word get_addr();
 
-    template <IndexModes IdxMode>
+    template <AddresMode IdxMode>
     Byte read_param();
 
     private:
@@ -25,44 +25,44 @@ class Computer {
     size_t m_cycles;
 };
 
-template <IndexModes Idx, AccessType Access>
+template <AddresMode Idx, AccessType Access>
 Word Computer::get_addr() {
-    if constexpr (Idx == IndexModes::Zp) {
+    if constexpr (Idx == AddresMode::Zp) {
         ++m_cpu.pc;
         return m_mem.read_byte(m_cpu.pc, m_cycles);
 
-    } else if constexpr (Idx == IndexModes::ZpX) {
-        Byte l_zp_addr = get_addr<IndexModes::Zp>();
+    } else if constexpr (Idx == AddresMode::ZpX) {
+        Byte l_zp_addr = get_addr<AddresMode::Zp>();
         ++m_cycles;
         return static_cast<Byte>(l_zp_addr + m_cpu.x);
 
-    } else if constexpr (Idx == IndexModes::ZpY) {
-        Byte l_zp_addr = get_addr<IndexModes::Zp>();
+    } else if constexpr (Idx == AddresMode::ZpY) {
+        Byte l_zp_addr = get_addr<AddresMode::Zp>();
         ++m_cycles;
         return static_cast<Byte>(l_zp_addr + m_cpu.y);
 
-    } else if constexpr (Idx == IndexModes::Abs) {
+    } else if constexpr (Idx == AddresMode::Abs) {
         ++m_cpu.pc;
         Word l_abs_addr = m_mem.read_word(m_cpu.pc, m_cycles);
         ++m_cpu.pc;
         return l_abs_addr;
 
-    } else if constexpr (Idx == IndexModes::AbsX) {
+    } else if constexpr (Idx == AddresMode::AbsX) {
         return get_abs_reg<Access>(m_cpu.x);
 
-    } else if constexpr (Idx == IndexModes::AbsY) {
+    } else if constexpr (Idx == AddresMode::AbsY) {
         return get_abs_reg<Access>(m_cpu.y);
 
-    } else if constexpr (Idx == IndexModes::IndexedIndirect) {
-        Byte l_zp_ptr = static_cast<Byte>(get_addr<IndexModes::Zp>() + m_cpu.x);
+    } else if constexpr (Idx == AddresMode::IndexedIndirect) {
+        Byte l_zp_ptr = static_cast<Byte>(get_addr<AddresMode::Zp>() + m_cpu.x);
         ++m_cycles;
 
         Byte l_lsb = m_mem.read_byte(l_zp_ptr, m_cycles);
         Byte l_msb = m_mem.read_byte(static_cast<Byte>(l_zp_ptr + 1), m_cycles);
         return (static_cast<Word>(l_msb) << 8) | l_lsb;
 
-    } else if constexpr (Idx == IndexModes::IndirectIndexed) {
-        Byte l_zp_addr = get_addr<IndexModes::Zp>();
+    } else if constexpr (Idx == AddresMode::IndirectIndexed) {
+        Byte l_zp_addr = get_addr<AddresMode::Zp>();
 
         Byte l_mem_lsfb = m_mem.read_byte(l_zp_addr, m_cycles);
         Byte l_mem_msfb =
@@ -105,13 +105,13 @@ Word Computer::get_abs_reg(Byte p_register) {
     return static_cast<Word>(l_abs_msb) << 8 | l_lsb_add_result;
 }
 
-template <IndexModes IdxMode>
+template <AddresMode IdxMode>
 Byte Computer::read_param() {
     Word l_addr = get_addr<IdxMode>();
     return m_mem.read_byte(l_addr, m_cycles);
 }
 
 template <>
-Byte Computer::read_param<IndexModes::Im>();
+Byte Computer::read_param<AddresMode::Im>();
 
 }

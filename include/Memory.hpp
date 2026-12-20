@@ -6,7 +6,8 @@
 
 namespace Mech {
 
-enum class IndexModes {
+enum class AddresMode {
+
     Im,              // Immediate
     Zp,              // PEEK(arg)
     ZpX,             // PEEK((arg + X) % 256)
