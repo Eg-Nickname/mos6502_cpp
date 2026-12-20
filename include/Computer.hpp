@@ -4,6 +4,7 @@
 
 #include "Cpu.hpp"
 #include "Memory.hpp"
+#include "ProcesorStatus.hpp"
 #include "def.hpp"
 
 namespace Mech {
@@ -23,6 +24,37 @@ class Computer {
     Cpu m_cpu;
     Memory m_mem;
     size_t m_cycles;
+
+    private:
+    using Handler = void (Computer::*)();
+
+    template <Byte Op>
+    void exec();
+
+    template <Byte Op>
+    void exec_control();
+
+    template <Byte Op>
+    void exec_alu();
+
+    template <Byte Op>
+    void exec_rmw();
+
+    template <Byte Op>
+    void exec_unoficial();
+
+    template <std::size_t... Is>
+    static constexpr std::array<Handler, 256>
+    make_table(std::index_sequence<Is...>) {
+        return {&Computer::exec<static_cast<Byte>(Is)>...};
+    }
+
+    public:
+    void execute(Byte opcode) {
+        static constexpr auto kDispatchTable =
+            make_table(std::make_index_sequence<256>{});
+        (this->*kDispatchTable[opcode])();
+    }
 };
 
 template <AddresMode Idx, AccessType Access>
@@ -81,6 +113,8 @@ Word Computer::get_addr() {
         }
 
         return (static_cast<Word>(l_mem_msfb) << 8) | l_lsb_add_result;
+    } else {
+        return 0xFFFF;
     }
 }
 
@@ -113,5 +147,110 @@ Byte Computer::read_param() {
 
 template <>
 Byte Computer::read_param<AddresMode::Im>();
+
+// Dynamic opcodes generation using decomposition of mos6502
+// https://www.nesdev.org/wiki/CPU_unofficial_opcodes
+template <Byte Op>
+void Computer::exec() {
+    constexpr Byte l_opType = Op & 0x03;
+
+    if constexpr (l_opType == 0x00) {
+        exec_control<Op>();
+    } else if constexpr (l_opType == 0x01) {
+        exec_alu<Op>();
+    } else if constexpr (l_opType == 0x10) {
+        exec_alu<Op>();
+    } else {
+        exec_unoficial<Op>();
+    }
+}
+
+template <Byte Op>
+void Computer::exec_alu() {
+    constexpr Byte l_groupRow = (Op >> 5) & 0x07;
+    constexpr Byte l_addrMode = (Op >> 2) & 0x07;
+
+    if constexpr (Op == 0x89) { // Special NOP
+        read_param<AddresMode::Im>();
+        return;
+    }
+
+    constexpr std::array<AddresMode, 8> l_aluModes = {
+        AddresMode::IndexedIndirect,
+        AddresMode::Zp,
+        AddresMode::Im,
+        AddresMode::Abs,
+        AddresMode::IndirectIndexed,
+        AddresMode::ZpX,
+        AddresMode::AbsY,
+        AddresMode::AbsX,
+    };
+    constexpr AddresMode M = l_aluModes[l_addrMode];
+
+    if constexpr (l_groupRow == 0) { // OR
+        const Byte l_param = read_param<M>();
+        m_cpu.acc = m_cpu.acc | l_param;
+        m_cpu.ps.set_zn(m_cpu.acc);
+
+    } else if constexpr (l_groupRow == 1) { // AND
+        const Byte l_param = read_param<M>();
+        m_cpu.acc = m_cpu.acc & l_param;
+        m_cpu.ps.set_zn(m_cpu.acc);
+
+    } else if constexpr (l_groupRow == 2) { // EOR
+        const Byte l_param = read_param<M>();
+        m_cpu.acc = m_cpu.acc ^ l_param;
+        m_cpu.ps.set_zn(m_cpu.acc);
+
+    } else if constexpr (l_groupRow == 3) { // ADC
+        const Byte l_param = read_param<M>();
+        Byte l_result = 0;
+
+        const bool l_carry =
+            ckd_add(&l_result, m_cpu.acc, l_param) |
+            ckd_add(&l_result, l_result,
+                    static_cast<Byte>(m_cpu.ps.read_flag(Flags::Carry)));
+
+        const bool l_overflow =
+            (l_result ^ m_cpu.acc) & (l_result ^ l_param) & 0x80;
+
+        m_cpu.acc = l_result;
+        m_cpu.ps.set_flag(Flags::Carry, l_carry);
+        m_cpu.ps.set_zn(m_cpu.acc);
+        m_cpu.ps.set_flag(Flags::Overflow, l_overflow);
+
+    } else if constexpr (l_groupRow == 4) { // STA
+        const Word l_addr = get_addr<M, AccessType::Write>();
+        m_mem.write_byte(l_addr, m_cpu.acc, m_cycles);
+
+    } else if constexpr (l_groupRow == 5) { // LDA
+        m_cpu.acc = read_param<M>();
+        m_cpu.ps.set_zn(m_cpu.acc);
+
+    } else if constexpr (l_groupRow == 6) { // CMP
+        const Byte l_param = read_param<M>();
+
+        m_cpu.ps.set_flag(Flags::Carry, m_cpu.acc >= l_param);
+        m_cpu.ps.set_flag(Flags::Zero, m_cpu.acc == l_param);
+        m_cpu.ps.set_flag(Flags::Negative, m_cpu.acc < l_param);
+
+    } else if constexpr (l_groupRow == 7) { // SBC
+        const Byte l_param = read_param<M>();
+        Byte l_result = 0;
+
+        const bool l_carry =
+            ckd_sub(&l_result, m_cpu.acc, l_param) |
+            ckd_sub(&l_result, l_result,
+                    static_cast<Byte>(not m_cpu.ps.read_flag(Flags::Carry)));
+
+        const bool l_overflow =
+            (l_result ^ m_cpu.acc) & (l_result ^ (not m_cpu.acc)) & 0x80;
+
+        m_cpu.acc = l_result;
+        m_cpu.ps.set_flag(Flags::Carry, l_carry);
+        m_cpu.ps.set_zn(m_cpu.acc);
+        m_cpu.ps.set_flag(Flags::Overflow, l_overflow);
+    }
+}
 
 }

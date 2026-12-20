@@ -6,7 +6,7 @@
 
 namespace Mech {
 
-enum class AddresMode {
+enum class AddresMode : Byte {
 
     Im,              // Immediate
     Zp,              // PEEK(arg)

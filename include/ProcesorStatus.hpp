@@ -36,6 +36,14 @@ class ProcesorStatus {
         }
     }
 
+    constexpr void set_zn(const Byte p_value) {
+        if (p_value == 0) {
+            set_flag(Flags::Zero, true);
+        } else if (p_value >> 8 == 1) {
+            set_flag(Flags::Negative, true);
+        }
+    }
+
     private:
     constexpr size_t get_flag_bit(const Flags p_flag) const {
         switch (p_flag) {
