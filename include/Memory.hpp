@@ -6,9 +6,10 @@
 
 namespace Mech {
 
+// https://www.nesdev.org/wiki/CPU_addressing_modes
 enum class AddresMode : Byte {
 
-    Im,              // Immediate
+    Immediate,       // Immediate
     Zp,              // PEEK(arg)
     ZpX,             // PEEK((arg + X) % 256)
     ZpY,             // PEEK((arg + Y) % 256)
@@ -19,6 +20,9 @@ enum class AddresMode : Byte {
                      // 256)
     IndirectIndexed, // PEEK(PEEK(arg) + PEEK((arg + 1) % 256) * 256 + Y)
     Implied,         // Instruction does not take any parameter
+    Accumulator,     // Intruction operates on Accumulator
+    Relative,        // Instruction reads adress relative to PC
+    Indirect,        // Used for JMP
 };
 
 enum class AccessType { Read, Write };

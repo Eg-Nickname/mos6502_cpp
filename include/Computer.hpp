@@ -34,7 +34,7 @@ class Computer {
     void exec();
 
     template <Byte Op>
-    void exec_control();
+    void exec_ctrl();
 
     template <Byte Op>
     void exec_alu();
@@ -148,10 +148,13 @@ Byte Computer::read_param() {
 }
 
 template <>
-Byte Computer::read_param<AddresMode::Im>();
+Byte Computer::read_param<AddresMode::Immediate>();
 
 template <>
 Byte Computer::read_param<AddresMode::Implied>();
+
+template <>
+Byte Computer::read_param<AddresMode::Accumulator>();
 
 // Dynamic opcodes generation using decomposition of mos6502
 // https://www.nesdev.org/wiki/CPU_unofficial_opcodes
@@ -160,7 +163,7 @@ void Computer::exec() {
     constexpr Byte l_opType = Op & 0x03;
 
     if constexpr (l_opType == 0x00) {
-        exec_control<Op>();
+        exec_ctrl<Op>();
     } else if constexpr (l_opType == 0x01) {
         exec_alu<Op>();
     } else if constexpr (l_opType == 0x10) {
@@ -175,15 +178,15 @@ void Computer::exec_alu() {
     constexpr Byte l_groupRow = (Op >> 5) & 0x07;
     constexpr Byte l_addrMode = (Op >> 2) & 0x07;
 
-    if constexpr (Op == 0x89) { // Special NOP
-        read_param<AddresMode::Im>();
+    if constexpr (Op == 0x89) { // NOP
+        read_param<AddresMode::Immediate>();
         return;
     }
 
     constexpr std::array<AddresMode, 8> l_aluModes = {
         AddresMode::IndexedIndirect,
         AddresMode::Zp,
-        AddresMode::Im,
+        AddresMode::Immediate,
         AddresMode::Abs,
         AddresMode::IndirectIndexed,
         AddresMode::ZpX,
@@ -256,6 +259,7 @@ void Computer::exec_alu() {
         m_cpu.ps.set_zn(m_cpu.acc);
         m_cpu.ps.set_flag(Flags::Overflow, l_overflow);
     }
+    return;
 }
 
 template <Byte Op>
@@ -270,7 +274,7 @@ void Computer::exec_rmw() {
     }
 
     constexpr std::array<AddresMode, 8> l_rmwModes = {
-        AddresMode::Im,
+        AddresMode::Immediate,
         AddresMode::Zp,
         AddresMode::Implied,
         AddresMode::Abs,
@@ -347,6 +351,7 @@ void Computer::exec_rmw() {
             m_cpu.acc = l_result;
         }
     }
+    return;
 }
 
 }

@@ -198,7 +198,7 @@ TEST_F(ComputerAddressingTest,
     m_computer.poke(0x0201, 0x7F);
     m_computer.poke(0x007F, 0xFF);
 
-    EXPECT_EQ(m_computer.fetch_param<AddresMode::Im>(), 0x7F);
+    EXPECT_EQ(m_computer.fetch_param<AddresMode::Immediate>(), 0x7F);
     EXPECT_EQ(m_computer.pc(), 0x0201);
     EXPECT_EQ(m_computer.cycles(), 1);
 }
