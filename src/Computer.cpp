@@ -9,4 +9,9 @@ Byte Computer::read_param<AddresMode::Im>() {
     return m_mem.read_byte(m_cpu.pc, m_cycles);
 }
 
+template <>
+Byte Computer::read_param<AddresMode::Implied>() {
+    return 0; // Dummy value to be returned
+}
+
 }

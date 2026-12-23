@@ -18,6 +18,7 @@ enum class AddresMode : Byte {
     IndexedIndirect, // PEEK(PEEK((arg + X) % 256) + PEEK((arg + X + 1) % 256) *
                      // 256)
     IndirectIndexed, // PEEK(PEEK(arg) + PEEK((arg + 1) % 256) * 256 + Y)
+    Implied,         // Instruction does not take any parameter
 };
 
 enum class AccessType { Read, Write };
