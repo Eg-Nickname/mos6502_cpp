@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Cpu.hpp"
 #include "def.hpp"
 #include <array>
 
