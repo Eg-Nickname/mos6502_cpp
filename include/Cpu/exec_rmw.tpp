@@ -51,16 +51,31 @@ void Cpu::exec_rmw() {
         x = m_mem.read_byte(sp, m_cycles);
         ps.set_zn(x);
 
-    } else if constexpr (l_groupRow == 6) { // DEX
+    } else if constexpr (Op == 0xCA) { // DEX
         x -= 1;
         ps.set_zn(x);
+
+    } else if constexpr (l_groupRow == 4) { // STX
+        const Word l_addr = get_addr<M, AccessType::Write>();
+        m_mem.write_byte(l_addr, x, m_cycles);
+
+    } else if constexpr (l_groupRow == 5) { // LDX
+        x = read_param<M>();
+        ps.set_zn(x);
+
+    } else if constexpr (l_groupRow == 6) { // DEC
+        const Byte l_addr = get_addr<M, AccessType::Write>();
+        Byte l_result = m_mem.read_byte(l_addr, m_cycles);
+        l_result -= 1;
+        m_mem.write_byte(l_addr, l_result, m_cycles);
+        ps.set_zn(l_result);
 
     } else if constexpr (l_groupRow == 7) { // INC
         const Byte l_addr = get_addr<M, AccessType::Write>();
         Byte l_result = m_mem.read_byte(l_addr, m_cycles);
         l_result += 1;
         m_mem.write_byte(l_addr, l_result, m_cycles);
-        ps.set_zn(l_result >> 1);
+        ps.set_zn(l_result);
 
         // All of this fuctions share the logic togeter differing only in some
         // behaviour that could be easily abstracted away.
