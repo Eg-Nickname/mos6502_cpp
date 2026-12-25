@@ -19,6 +19,7 @@ class ProcesorStatus {
     // Bitflag 5 is not used and always set to true
     ProcesorStatus() : m_flags{0b00100000} {};
     constexpr operator Byte() const noexcept { return m_flags; }
+    constexpr void operator=(const Byte p_flags) noexcept { m_flags = p_flags; }
 
     constexpr bool read_flag(const Flags p_flag) const {
         const size_t l_flagPos = get_flag_bit(p_flag);

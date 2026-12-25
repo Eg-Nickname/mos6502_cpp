@@ -1,5 +1,6 @@
 add_library(mos6502_cpp
     Computer.cpp
+    Cpu.cpp
 )
 
 target_include_directories(mos6502_cpp

@@ -3,6 +3,7 @@
 #include "../Cpu.hpp"
 
 namespace Mech {
+    
 template <AddresMode Idx, AccessType Access>
 Word Cpu::get_addr() {
     if constexpr (Idx == AddresMode::Zp) {
@@ -59,6 +60,10 @@ Word Cpu::get_addr() {
         }
 
         return (static_cast<Word>(l_mem_msfb) << 8) | l_lsb_add_result;
+    } else if (Idx == AddresMode::Indirect) {
+        ++pc;
+        const Word l_addr = m_mem.read_word(pc, m_cycles);
+        return m_mem.read_word(l_addr, m_cycles);
     } else {
         return 0xFFFF;
     }
@@ -99,4 +104,5 @@ Byte Cpu::read_param<AddresMode::Implied>();
 
 template <>
 Byte Cpu::read_param<AddresMode::Accumulator>();
+
 }

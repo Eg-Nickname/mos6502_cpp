@@ -36,15 +36,17 @@ class Cpu {
     protected:
     using Handler = void (Cpu::*)();
 
-    Byte push_stack();
+    void push_stack(Byte p_value);
     Byte pop_stack();
+    void push_pc_stack(Word p_pc);
+    Word pop_pc_stack();
 
     template <Byte Op>
         requires(0xFF >= Op)
     void exec();
 
     template <Byte Op>
-        requires((Op & 0x03) == 0x00)
+        requires((Op & 0x03) == 0x00 and Op != 0x9C)
     void exec_ctrl();
 
     template <Byte Op>
@@ -56,7 +58,7 @@ class Cpu {
     void exec_rmw();
 
     template <Byte Op>
-        requires((Op & 0x03) == 0x03)
+        requires((Op & 0x03) == 0x03 or Op == 0x9C)
     void exec_unoficial();
 
     template <std::size_t... Is>
@@ -84,7 +86,7 @@ template <Byte Op>
 void Cpu::exec() {
     constexpr Byte l_opType = Op & 0x03;
 
-    if constexpr (l_opType == 0x00) {
+    if constexpr (l_opType == 0x00 and Op != 0x9C) {
         exec_ctrl<Op>();
     } else if constexpr (l_opType == 0x01) {
         exec_alu<Op>();
